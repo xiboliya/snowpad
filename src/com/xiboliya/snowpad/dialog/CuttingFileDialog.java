@@ -34,7 +34,6 @@ import java.util.Iterator;
 import java.util.List;
 import javax.swing.ButtonGroup;
 import javax.swing.JComboBox;
-import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -194,7 +193,7 @@ public class CuttingFileDialog extends BaseDialog implements ActionListener, Dro
     }
     this.openFileChooser.setSelectedFile(null);
     this.openFileChooser.setMultiSelectionEnabled(false);
-    if (JFileChooser.APPROVE_OPTION != this.openFileChooser.showOpenDialog(this)) {
+    if (OpenFileChooser.APPROVE_OPTION != this.openFileChooser.showOpenDialog(this)) {
       return;
     }
     File file = this.openFileChooser.getSelectedFile();

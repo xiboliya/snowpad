@@ -30,7 +30,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import javax.swing.ImageIcon;
-import javax.swing.JFileChooser;
 import javax.swing.JTextArea;
 import javax.swing.KeyStroke;
 import javax.swing.UIManager;
@@ -41,6 +40,7 @@ import javax.swing.text.JTextComponent;
 
 import com.xiboliya.snowpad.base.BaseFileFilter;
 import com.xiboliya.snowpad.base.BaseTextArea;
+import com.xiboliya.snowpad.chooser.CustomFileChooser;
 import com.xiboliya.snowpad.common.CharEncoding;
 import com.xiboliya.snowpad.common.CurrentLines;
 import com.xiboliya.snowpad.common.FileExt;
@@ -194,11 +194,11 @@ public final class Util {
   }
 
   /**
-   * 为文件选择器添加预定义的文件过滤器
+   * 为自定义文件选择器添加预定义的文件过滤器
    * 
-   * @param fileChooser 要处理的文件选择器
+   * @param fileChooser 要处理的自定义文件选择器
    */
-  public static void addChoosableFileFilters(JFileChooser fileChooser) {
+  public static void addChoosableFileFilters(CustomFileChooser fileChooser) {
     FileExt[] arrFileExt = FileExt.values(); // 获取包含枚举所有成员的数组
     BaseFileFilter fileFilter = null;
     BaseFileFilter defFileFilter = null; // 默认选择的文件过滤器
@@ -1027,11 +1027,11 @@ public final class Util {
     if (fileSize < UNIT_RATE) {
       return fileSize + " B";
     } else if (fileSize < UNIT_RATE * UNIT_RATE) {
-      return formatNumber(String.format("%.3f", fileSize * 1.0 / UNIT_RATE)) + " KB";
+      return formatNumber(String.format("%.2f", fileSize * 1.0 / UNIT_RATE)) + " KB";
     } else if (fileSize < UNIT_RATE * UNIT_RATE * UNIT_RATE) {
-      return formatNumber(String.format("%.3f",  fileSize * 1.0 / UNIT_RATE / UNIT_RATE)) + " MB";
+      return formatNumber(String.format("%.2f",  fileSize * 1.0 / UNIT_RATE / UNIT_RATE)) + " MB";
     } else {
-      return formatNumber(String.format("%.3f",  fileSize * 1.0 / UNIT_RATE / UNIT_RATE / UNIT_RATE)) + " GB";
+      return formatNumber(String.format("%.2f",  fileSize * 1.0 / UNIT_RATE / UNIT_RATE / UNIT_RATE)) + " GB";
     }
   }
 

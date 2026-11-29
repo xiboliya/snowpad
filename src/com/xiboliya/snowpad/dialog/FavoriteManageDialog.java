@@ -24,7 +24,6 @@ import java.awt.event.ActionListener;
 import java.io.File;
 import java.util.LinkedList;
 import java.util.Vector;
-import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -207,7 +206,7 @@ public class FavoriteManageDialog extends BaseDialog implements ActionListener, 
       this.openFileChooser.setMultiSelectionEnabled(true);
     }
     this.openFileChooser.setSelectedFile(null);
-    if (JFileChooser.APPROVE_OPTION != this.openFileChooser.showOpenDialog(this)) {
+    if (OpenFileChooser.APPROVE_OPTION != this.openFileChooser.showOpenDialog(this)) {
       return;
     }
     File[] files = this.openFileChooser.getSelectedFiles();

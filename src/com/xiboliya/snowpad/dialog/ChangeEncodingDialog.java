@@ -38,7 +38,6 @@ import java.util.List;
 import javax.swing.DefaultListModel;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
-import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JList;
@@ -180,7 +179,7 @@ public class ChangeEncodingDialog extends BaseDialog implements ActionListener, 
     }
     this.openFileChooser.setSelectedFile(null);
     this.openFileChooser.setMultiSelectionEnabled(true);
-    if (JFileChooser.APPROVE_OPTION != this.openFileChooser.showOpenDialog(this)) {
+    if (OpenFileChooser.APPROVE_OPTION != this.openFileChooser.showOpenDialog(this)) {
       return;
     }
     File[] files = this.openFileChooser.getSelectedFiles();

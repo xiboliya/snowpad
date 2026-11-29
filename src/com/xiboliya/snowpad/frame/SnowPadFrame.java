@@ -23,7 +23,6 @@ import javax.swing.Icon;
 import javax.swing.ImageIcon;
 import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JColorChooser;
-import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
@@ -4860,7 +4859,7 @@ public class SnowPadFrame extends JFrame implements ActionListener, CaretListene
     }
     this.saveFileChooser.setSelectedFile(this.file);
     this.saveFileChooser.setDialogTitle("重命名");
-    if (JFileChooser.APPROVE_OPTION != this.saveFileChooser.showSaveDialog(this)) {
+    if (SaveFileChooser.APPROVE_OPTION != this.saveFileChooser.showSaveDialog(this)) {
       return;
     }
     File fileReName = this.saveFileChooser.getSelectedFile();
@@ -6255,7 +6254,7 @@ public class SnowPadFrame extends JFrame implements ActionListener, CaretListene
       this.openFileChooser = new OpenFileChooser();
     }
     this.openFileChooser.setSelectedFile(null);
-    if (JFileChooser.APPROVE_OPTION != this.openFileChooser.showOpenDialog(this)) {
+    if (OpenFileChooser.APPROVE_OPTION != this.openFileChooser.showOpenDialog(this)) {
       return;
     }
     File[] files = this.openFileChooser.getSelectedFiles();
@@ -6362,7 +6361,7 @@ public class SnowPadFrame extends JFrame implements ActionListener, CaretListene
       this.openFileChooser = new OpenFileChooser();
     }
     this.openFileChooser.setSelectedFile(null);
-    if (JFileChooser.APPROVE_OPTION != this.openFileChooser.showOpenDialog(this)) {
+    if (OpenFileChooser.APPROVE_OPTION != this.openFileChooser.showOpenDialog(this)) {
       return;
     }
     File file = this.openFileChooser.getSelectedFile();
@@ -6550,7 +6549,7 @@ public class SnowPadFrame extends JFrame implements ActionListener, CaretListene
         this.saveFileChooser.setDialogTitle("保存");
       }
       this.saveFileChooser.setSelectedFile(null);
-      if (JFileChooser.APPROVE_OPTION != this.saveFileChooser.showSaveDialog(this)) {
+      if (SaveFileChooser.APPROVE_OPTION != this.saveFileChooser.showSaveDialog(this)) {
         return false;
       }
       File file = this.saveFileChooser.getSelectedFile();

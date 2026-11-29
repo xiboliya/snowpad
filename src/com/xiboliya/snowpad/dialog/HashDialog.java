@@ -38,7 +38,6 @@ import java.util.Iterator;
 import java.util.List;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
-import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -249,7 +248,7 @@ public class HashDialog extends BaseDialog implements ActionListener, DocumentLi
     }
     this.openFileChooser.setSelectedFile(null);
     this.openFileChooser.setMultiSelectionEnabled(false);
-    if (JFileChooser.APPROVE_OPTION != this.openFileChooser.showOpenDialog(this)) {
+    if (OpenFileChooser.APPROVE_OPTION != this.openFileChooser.showOpenDialog(this)) {
       return;
     }
     File file = this.openFileChooser.getSelectedFile();

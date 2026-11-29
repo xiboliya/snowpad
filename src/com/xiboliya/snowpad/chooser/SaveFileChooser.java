@@ -18,7 +18,6 @@
 package com.xiboliya.snowpad.chooser;
 
 import java.io.File;
-import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.filechooser.FileFilter;
 
@@ -31,12 +30,12 @@ import com.xiboliya.snowpad.util.Util;
  * @author 冰原
  * 
  */
-public class SaveFileChooser extends JFileChooser {
+public class SaveFileChooser extends CustomFileChooser {
   private static final long serialVersionUID = 1L;
 
   public SaveFileChooser() {
     super();
-    this.setFileHidingEnabled(false);
+    this.setDefaultDialogTitle("保存");
     Util.addChoosableFileFilters(this);
   }
 
@@ -46,6 +45,11 @@ public class SaveFileChooser extends JFileChooser {
   @Override
   public void approveSelection() {
     File file = this.getSelectedFile();
+    if (file == null) { // 未输入文件名时，弹出提示框并保持对话框打开
+      JOptionPane.showMessageDialog(this.getDialogParent(), "请输入文件名！", Util.SOFTWARE,
+          JOptionPane.CANCEL_OPTION);
+      return;
+    }
     FileFilter fileFilter = this.getFileFilter(); // 获取当前的文件过滤器
     if (fileFilter instanceof BaseFileFilter) { // 避免当前为默认过滤器时，而产生异常
       BaseFileFilter baseFileFilter = (BaseFileFilter) fileFilter;
@@ -54,7 +58,7 @@ public class SaveFileChooser extends JFileChooser {
     }
     this.setSelectedFile(file);
     if (file != null && file.exists()) { // 当用户选择的文件已经存在时，将弹出提示框
-      int result = JOptionPane.showConfirmDialog(this, file + " 已存在。\n是否覆盖？",
+      int result = JOptionPane.showConfirmDialog(this.getDialogParent(), file + " 已存在。\n是否覆盖？",
           "保存", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
       if (JOptionPane.YES_OPTION == result) { // 用户选择覆盖
         super.approveSelection();

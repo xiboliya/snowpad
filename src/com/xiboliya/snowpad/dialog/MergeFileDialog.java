@@ -33,7 +33,6 @@ import java.io.RandomAccessFile;
 import java.util.Iterator;
 import java.util.List;
 import javax.swing.DefaultListModel;
-import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JList;
@@ -177,7 +176,7 @@ public class MergeFileDialog extends BaseDialog implements ActionListener, ListS
     }
     this.openFileChooser.setSelectedFile(null);
     this.openFileChooser.setMultiSelectionEnabled(true);
-    if (JFileChooser.APPROVE_OPTION != this.openFileChooser.showOpenDialog(this)) {
+    if (OpenFileChooser.APPROVE_OPTION != this.openFileChooser.showOpenDialog(this)) {
       return;
     }
     File[] files = this.openFileChooser.getSelectedFiles();
@@ -252,7 +251,7 @@ public class MergeFileDialog extends BaseDialog implements ActionListener, ListS
     }
     this.saveFileChooser.setSelectedFile(null);
     this.saveFileChooser.setMultiSelectionEnabled(false);
-    if (JFileChooser.APPROVE_OPTION != this.saveFileChooser.showSaveDialog(this)) {
+    if (SaveFileChooser.APPROVE_OPTION != this.saveFileChooser.showSaveDialog(this)) {
       return;
     }
     File file = this.saveFileChooser.getSelectedFile();
