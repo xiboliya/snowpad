@@ -153,6 +153,7 @@ public class CustomFileChooser extends JComponent {
   private final List<File> forwardStack = new ArrayList<File>(); // "前进"目录栈
   private final List<File> displayFiles = new ArrayList<File>(); // 当前显示的文件集合，两种视图共享
   private boolean computerMode = false; // 是否处于"计算机"视图（显示磁盘根目录）
+  private boolean saveMode = false; // 当前对话框是否为保存模式
   private boolean listMode = true; // 是否处于列表显示方式，默认为列表
   private boolean refreshing = false; // 是否正在刷新，避免事件递归
   private JDialog dialog = null; // 对话框主体，懒加载并复用
@@ -236,6 +237,7 @@ public class CustomFileChooser extends JComponent {
    * @return 用户确认时返回APPROVE_OPTION，否则返回CANCEL_OPTION
    */
   private int showDialog(Component parent, String approveText, boolean saveMode) {
+    this.saveMode = saveMode; // 记录打开/保存模式，确认时据此决定输入框与选中目录的优先级
     this.dialogResult = CANCEL_OPTION;
     this.backStack.clear();
     this.forwardStack.clear();
@@ -1376,7 +1378,22 @@ public class CustomFileChooser extends JComponent {
    * 用户点击确认按钮或按下回车键时调用此方法
    */
   private void onConfirm() {
-    // 视图中恰好选中一个目录时，点击"打开/确认"应进入该目录，而不是当作文件确认
+    String inputName = this.filenameField.getText().trim();
+    // 保存模式下，文件名输入框已有内容时一律以输入框为准：
+    // 输入的名称是已存在的目录时进入该目录，否则按输入的文件名确认保存，
+    // 都不受视图中当前选中项的影响
+    if (this.saveMode && !Util.isTextEmpty(inputName)) {
+      File inputTarget = new File(this.currentDirectory, inputName);
+      if (inputTarget.isDirectory()) {
+        this.navigate(inputTarget, false); // 进入输入的目录，而不是选中的目录
+      } else {
+        this.applyInputToSelection(); // 根据输入框更新选中结果
+        this.approveSelection();
+      }
+      return;
+    }
+    // 打开模式（或保存模式下输入框为空）：视图中恰好选中一个目录时，
+    // 点击"打开/确认"应进入该目录，而不是当作文件确认
     if (!this.computerMode) {
       List<File> viewFiles = this.getSelectedFilesInView();
       if (viewFiles.size() == 1 && viewFiles.get(0).isDirectory()) {
