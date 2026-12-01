@@ -2848,3 +2848,7 @@ src/com/xiboliya/snowpad/dialog/MergeFileDialog.java
 src/com/xiboliya/snowpad/dialog/SlicingFileDialog.java
 src/com/xiboliya/snowpad/frame/SnowPadFrame.java
 src/com/xiboliya/snowpad/util/Util.java
+
+2026-12-01
+1.解决使用文件选择器保存文件时，如果当前选中了一个目录，会进入此目录，而不是保存文件的问题。
+src/com/xiboliya/snowpad/chooser/CustomFileChooser.java
