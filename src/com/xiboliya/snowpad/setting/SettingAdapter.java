@@ -104,6 +104,8 @@ public final class SettingAdapter {
       parseFindReplace(nodeList);
       nodeList = root.getElementsByTagName("View");
       parseView(nodeList);
+      nodeList = root.getElementsByTagName("FileChooser");
+      parseFileChooser(nodeList);
       nodeList = root.getElementsByTagName("Favorites");
       parseFavorites(nodeList);
       nodeList = root.getElementsByTagName("Files");
@@ -410,6 +412,32 @@ public final class SettingAdapter {
   }
 
   /**
+   * FileChooser节点的解析方法
+   * 
+   * @param nodeList 节点列表
+   */
+  private void parseFileChooser(NodeList nodeList) {
+    for (int i = 0; i < nodeList.getLength(); i++) {
+      Node node = nodeList.item(i);
+      if (node.hasChildNodes()) {
+        parseFileChooser(node.getChildNodes()); // 递归调用
+      } else if (node.getNodeType() == Node.TEXT_NODE) {
+        String key = node.getParentNode().getNodeName();
+        String value = node.getTextContent().trim();
+        if (!Util.isTextEmpty(value)) {
+          boolean logic = false;
+          if (value.equalsIgnoreCase("true")) {
+            logic = true;
+          }
+          if (key.equalsIgnoreCase("showHiddenFiles")) {
+            this.setting.showHiddenFiles = logic;
+          }
+        }
+      }
+    }
+  }
+
+  /**
    * Favorites节点的解析方法
    * 
    * @param nodeList 节点列表
@@ -550,6 +578,8 @@ public final class SettingAdapter {
       saveFindReplace(nodeList);
       nodeList = root.getElementsByTagName("View");
       saveView(nodeList);
+      nodeList = root.getElementsByTagName("FileChooser");
+      saveFileChooser(nodeList);
       nodeList = root.getElementsByTagName("favorite");
       saveFavorites(nodeList, root, document);
       nodeList = root.getElementsByTagName("file");
@@ -751,6 +781,24 @@ public final class SettingAdapter {
           Element element = (Element) node;
           element.setAttribute("width", String.valueOf(this.setting.viewFrameSize[0]));
           element.setAttribute("height", String.valueOf(this.setting.viewFrameSize[1]));
+        }
+      }
+    }
+  }
+
+  /**
+   * FileChooser节点的保存方法
+   * 
+   * @param nodeList 节点列表
+   */
+  private void saveFileChooser(NodeList nodeList) {
+    for (int i = 0; i < nodeList.getLength(); i++) {
+      Node node = nodeList.item(i);
+      if (node.hasChildNodes()) {
+        saveFileChooser(node.getChildNodes()); // 递归调用
+      } else if (node.getNodeType() == Node.TEXT_NODE) {
+        if (node.getParentNode().getNodeName().equalsIgnoreCase("showHiddenFiles")) {
+          node.setTextContent(String.valueOf(this.setting.showHiddenFiles));
         }
       }
     }

@@ -143,7 +143,7 @@ public class CustomFileChooser extends JComponent {
   private File selectedFile = null; // 当前选中的单个文件
   private File[] selectedFiles = new File[0]; // 当前选中的多个文件
   private boolean multiSelectionEnabled = false; // 是否允许选择多个文件
-  private boolean showHiddenFiles = false; // 是否显示隐藏文件，默认不显示
+  private boolean showHiddenFiles = Util.setting.showHiddenFiles; // 是否显示隐藏文件，默认取软件配置
   private String dialogTitle = ""; // 通过setDialogTitle设置的标题，优先使用
   private String defaultDialogTitle = "打开"; // 未设置标题时按打开/保存模式显示的默认标题
   private FileFilter fileFilter = null; // 当前的文件过滤器
@@ -241,6 +241,11 @@ public class CustomFileChooser extends JComponent {
     this.dialogResult = CANCEL_OPTION;
     this.backStack.clear();
     this.forwardStack.clear();
+    // 每次打开都套用当前配置：选择器实例通常被复用，首选项中修改后无需重启即可生效
+    this.showHiddenFiles = Util.setting.showHiddenFiles;
+    if (this.mnuShowHidden != null) {
+      this.mnuShowHidden.setSelected(this.showHiddenFiles);
+    }
     if (this.dialog == null) {
       this.initDialog(parent, approveText, saveMode);
     }

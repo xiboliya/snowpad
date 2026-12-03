@@ -24,6 +24,7 @@ import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
+import javax.swing.JCheckBox;
 import javax.swing.JColorChooser;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
@@ -88,6 +89,9 @@ public class PreferencesDialog extends BaseDialog implements ActionListener, Ite
   private JScrollPane srpColor = new JScrollPane(this.listColor);
   private JLabel lblColor = new JLabel("颜色：");
   private ColorView colorView = new ColorView();
+  // 文件选择器
+  private JPanel pnlChooser = new JPanel();
+  private JCheckBox chkShowHiddenFiles = new JCheckBox("默认显示隐藏文件");
   // 主界面
   private JPanel pnlBottom = new JPanel();
   private BaseButton btnOk = new BaseButton("确定");
@@ -140,10 +144,15 @@ public class PreferencesDialog extends BaseDialog implements ActionListener, Ite
     this.pnlColor.add(this.srpColor);
     this.pnlColor.add(this.lblColor);
     this.pnlColor.add(this.colorView);
+    // 文件选择器
+    this.pnlChooser.setLayout(null);
+    this.chkShowHiddenFiles.setBounds(10, 10, 300, Util.VIEW_HEIGHT);
+    this.pnlChooser.add(this.chkShowHiddenFiles);
     // 主界面
     this.tpnMain.setBounds(0, 0, 420, 210);
     this.tpnMain.add(this.pnlNew, "新建");
     this.tpnMain.add(this.pnlColor, "颜色");
+    this.tpnMain.add(this.pnlChooser, "文件选择器");
     this.pnlMain.add(this.tpnMain);
     this.tpnMain.setSelectedIndex(0);
     this.tpnMain.setFocusable(false);
@@ -171,6 +180,8 @@ public class PreferencesDialog extends BaseDialog implements ActionListener, Ite
     this.listColor.setSelectedIndex(0);
     this.listColor.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
     this.refreshColorView();
+    // 文件选择器
+    this.chkShowHiddenFiles.setSelected(Util.setting.showHiddenFiles);
   }
 
   /**
@@ -420,6 +431,7 @@ public class PreferencesDialog extends BaseDialog implements ActionListener, Ite
     Util.setting.defaultCharEncoding = this.charEncoding;
     Util.setting.defaultLineSeparator = this.lineSeparator;
     Util.setting.colorStyle = this.colorStyle;
+    Util.setting.showHiddenFiles = this.chkShowHiddenFiles.isSelected();
     ((SnowPadFrame) this.getOwner()).refreshTextAreaColorStyle();
     this.dispose();
   }
