@@ -2861,3 +2861,5 @@ src/com/xiboliya/snowpad/chooser/CustomFileChooser.java
 src/com/xiboliya/snowpad/dialog/PreferencesDialog.java
 src/com/xiboliya/snowpad/setting/Setting.java
 src/com/xiboliya/snowpad/setting/SettingAdapter.java
+2.解决修改首选项中：默认显示隐藏文件的开关状态后，再次打开文件选择器时，都会重置到开关状态的问题。应该是保持已打开的文件选择器用户在右键菜单中实际选择的状态。
+src/com/xiboliya/snowpad/chooser/CustomFileChooser.java
