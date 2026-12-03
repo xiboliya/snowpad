@@ -2852,3 +2852,12 @@ src/com/xiboliya/snowpad/util/Util.java
 2026-12-01
 1.解决使用文件选择器保存文件时，如果当前选中了一个目录，会进入此目录，而不是保存文件的问题。
 src/com/xiboliya/snowpad/chooser/CustomFileChooser.java
+
+2026-12-03
+1.“首选项”界面中新增“文件选择器”选项卡，包括：默认是否显示隐藏文件的开关设置。
+res/help.res
+res/snowpad.xml
+src/com/xiboliya/snowpad/chooser/CustomFileChooser.java
+src/com/xiboliya/snowpad/dialog/PreferencesDialog.java
+src/com/xiboliya/snowpad/setting/Setting.java
+src/com/xiboliya/snowpad/setting/SettingAdapter.java
