@@ -154,7 +154,7 @@ public class CustomFileChooser extends JComponent {
   private final List<File> displayFiles = new ArrayList<File>(); // 当前显示的文件集合，两种视图共享
   private boolean computerMode = false; // 是否处于"计算机"视图（显示磁盘根目录）
   private boolean saveMode = false; // 当前对话框是否为保存模式
-  private boolean listMode = true; // 是否处于列表显示方式，默认为列表
+  private boolean listMode = Util.setting.defaultView != 1; // 是否处于列表显示方式，默认取软件配置（0列表，1详细信息）
   private boolean refreshing = false; // 是否正在刷新，避免事件递归
   private JDialog dialog = null; // 对话框主体，懒加载并复用
 

@@ -65,6 +65,8 @@ public class PreferencesDialog extends BaseDialog implements ActionListener, Ite
   // 换行符格式名称的数组
   private static final String[] LINE_SEPARATOR_VALUES = new String[] {
       LineSeparator.DEFAULT.getValue(), LineSeparator.UNIX.getValue(), LineSeparator.MACINTOSH.getValue(), LineSeparator.WINDOWS.getValue() };
+  // 文件选择器默认视图名称的数组，索引与Setting.defaultView一致
+  private static final String[] DEFAULT_VIEW_NAMES = new String[] { "列表", "详细信息" };
   // 配色方案中各颜色名称的数组
   private static final String[] COLOR_NAMES = new String[] {
       "字体颜色", "背景颜色", "光标颜色", "选区字体颜色", "选区背景颜色",
@@ -92,6 +94,8 @@ public class PreferencesDialog extends BaseDialog implements ActionListener, Ite
   // 文件选择器
   private JPanel pnlChooser = new JPanel();
   private JCheckBox chkShowHiddenFiles = new JCheckBox("默认显示隐藏文件");
+  private JLabel lblDefaultView = new JLabel("默认视图：");
+  private JComboBox<String> cmbDefaultView = new JComboBox<String>(DEFAULT_VIEW_NAMES);
   // 主界面
   private JPanel pnlBottom = new JPanel();
   private BaseButton btnOk = new BaseButton("确定");
@@ -147,7 +151,11 @@ public class PreferencesDialog extends BaseDialog implements ActionListener, Ite
     // 文件选择器
     this.pnlChooser.setLayout(null);
     this.chkShowHiddenFiles.setBounds(10, 10, 300, Util.VIEW_HEIGHT);
+    this.lblDefaultView.setBounds(10, 50, 100, Util.VIEW_HEIGHT);
+    this.cmbDefaultView.setBounds(110, 50, 150, Util.INPUT_HEIGHT);
     this.pnlChooser.add(this.chkShowHiddenFiles);
+    this.pnlChooser.add(this.lblDefaultView);
+    this.pnlChooser.add(this.cmbDefaultView);
     // 主界面
     this.tpnMain.setBounds(0, 0, 420, 210);
     this.tpnMain.add(this.pnlNew, "新建");
@@ -182,6 +190,7 @@ public class PreferencesDialog extends BaseDialog implements ActionListener, Ite
     this.refreshColorView();
     // 文件选择器
     this.chkShowHiddenFiles.setSelected(Util.setting.showHiddenFiles);
+    this.cmbDefaultView.setSelectedIndex(Util.setting.defaultView == 1 ? 1 : 0);
   }
 
   /**
@@ -432,6 +441,7 @@ public class PreferencesDialog extends BaseDialog implements ActionListener, Ite
     Util.setting.defaultLineSeparator = this.lineSeparator;
     Util.setting.colorStyle = this.colorStyle;
     Util.setting.showHiddenFiles = this.chkShowHiddenFiles.isSelected();
+    Util.setting.defaultView = this.cmbDefaultView.getSelectedIndex();
     ((SnowPadFrame) this.getOwner()).refreshTextAreaColorStyle();
     this.dispose();
   }

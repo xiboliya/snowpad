@@ -431,6 +431,12 @@ public final class SettingAdapter {
           }
           if (key.equalsIgnoreCase("showHiddenFiles")) {
             this.setting.showHiddenFiles = logic;
+          } else if (key.equalsIgnoreCase("defaultView")) {
+            int view = this.getInt(value, 0);
+            if (view != 0 && view != 1) {
+              view = 0;
+            }
+            this.setting.defaultView = view;
           }
         }
       }
@@ -797,8 +803,11 @@ public final class SettingAdapter {
       if (node.hasChildNodes()) {
         saveFileChooser(node.getChildNodes()); // 递归调用
       } else if (node.getNodeType() == Node.TEXT_NODE) {
-        if (node.getParentNode().getNodeName().equalsIgnoreCase("showHiddenFiles")) {
+        String key = node.getParentNode().getNodeName();
+        if (key.equalsIgnoreCase("showHiddenFiles")) {
           node.setTextContent(String.valueOf(this.setting.showHiddenFiles));
+        } else if (key.equalsIgnoreCase("defaultView")) {
+          node.setTextContent(String.valueOf(this.setting.defaultView));
         }
       }
     }
