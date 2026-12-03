@@ -241,11 +241,6 @@ public class CustomFileChooser extends JComponent {
     this.dialogResult = CANCEL_OPTION;
     this.backStack.clear();
     this.forwardStack.clear();
-    // 每次打开都套用当前配置：选择器实例通常被复用，首选项中修改后无需重启即可生效
-    this.showHiddenFiles = Util.setting.showHiddenFiles;
-    if (this.mnuShowHidden != null) {
-      this.mnuShowHidden.setSelected(this.showHiddenFiles);
-    }
     if (this.dialog == null) {
       this.initDialog(parent, approveText, saveMode);
     }
