@@ -755,15 +755,16 @@ public class CustomFileChooser extends JComponent {
   }
 
   /**
-   * 弹出菜单前的准备：选中鼠标下的项，清除单击改名记录，更新菜单状态。
+   * 弹出菜单前的准备：右键点击未选中项时选中它，已选中项（含多选）保持原选中集合；
+   * 同时清除单击改名记录并更新菜单状态。
    * 不依赖isPopupTrigger()，因为macOS触摸板双指点击时该方法返回false。
    * 
    * @param e 鼠标事件
    */
   private void prepareContextMenu(MouseEvent e) {
     File file = this.getFileAtPoint(e.getPoint(), e.getSource());
-    if (file != null && !file.equals(this.getSingleSelectedFile())) {
-      this.selectFile(file); // 右键点击未选中项时先选中它
+    if (file != null && !this.getSelectedFilesInView().contains(file)) {
+      this.selectFile(file); // 仅右键点击未选中项时改为选中该项
       this.updateFilenameBySelection();
     }
     this.lastClickedFile = null;
