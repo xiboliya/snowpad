@@ -2870,3 +2870,7 @@ src/com/xiboliya/snowpad/chooser/CustomFileChooser.java
 src/com/xiboliya/snowpad/dialog/PreferencesDialog.java
 src/com/xiboliya/snowpad/setting/Setting.java
 src/com/xiboliya/snowpad/setting/SettingAdapter.java
+
+2026-12-09
+1.解决文件选择器中已选择多个文件或目录状态下，点击右键时，其他文件或目录都取消选择，只选中了当前文件或目录的问题。
+src/com/xiboliya/snowpad/chooser/CustomFileChooser.java
