@@ -310,8 +310,9 @@ public class CustomFileChooser extends JComponent {
   }
 
   /**
-   * 解析对话框的拥有者窗口，沿owner链上溯到顶层Frame；找不到时回退到共享的隐藏Frame。
-   * 必须返回Frame，否则Windows下该对话框会在任务栏独占一个任务。
+   * 解析对话框的拥有者窗口。parent自身是可见Dialog时直接作为owner——owned dialog始终显示在
+   * owner之上，避免从模态子对话框（如首选项）打开时被压到后面；其余情况上溯到顶层Frame，
+   * 保证Windows下不与主窗口分离而独占任务栏；找不到可见窗口时回退到共享的隐藏Frame。
    * 
    * @param parent 对话框的父组件
    * @return 拥有者窗口，不为null
@@ -323,6 +324,11 @@ public class CustomFileChooser extends JComponent {
       window = (java.awt.Window) parent;
     } else {
       window = (parent == null) ? null : SwingUtilities.getWindowAncestor(parent);
+    }
+    // parent本身是可见Dialog时直接用它：owned dialog必在owner之上，解决模态子对话框的层级问题；
+    // 该Dialog自身owned by顶层Frame，Windows任务栏归属依然正确。
+    if (window instanceof java.awt.Dialog && window.isVisible()) {
+      return window;
     }
     java.awt.Window top = window;
     while (top instanceof java.awt.Dialog && ((java.awt.Dialog) top).getOwner() != null) {
