@@ -156,6 +156,7 @@ public class CustomFileChooser extends JComponent {
   private boolean saveMode = false; // 当前对话框是否为保存模式
   private boolean listMode = Util.setting.defaultView != 1; // 是否处于列表显示方式，默认取软件配置（0列表，1详细信息）
   private boolean refreshing = false; // 是否正在刷新，避免事件递归
+  private boolean popupShownInSequence = false; // 本次鼠标点击序列是否已弹出快捷菜单，避免多阶段重复弹出
   private JDialog dialog = null; // 对话框主体，懒加载并复用
 
   // ---------- 顶部工具栏 ----------
@@ -744,14 +745,59 @@ public class CustomFileChooser extends JComponent {
   }
 
   /**
-   * 处理按下/释放时的右键事件（兼容各平台isPopupTrigger的触发时机）
+   * 处理鼠标按下/释放事件。跨平台的标准右键、macOS的Control+Click都只在pressed或released
+   * 阶段置位isPopupTrigger()（macOS在pressed，Windows在released），clicked阶段不置位，
+   * 因此必须在此阶段弹出菜单。每次按下时重置序列标志，弹出后置位，供clicked阶段消费去重。
    * 
    * @param e 鼠标事件
    */
   private void onPopupMouse(MouseEvent e) {
-    if (e.isPopupTrigger()) {
-      this.prepareContextMenu(e);
+    if (e.getID() == MouseEvent.MOUSE_PRESSED) {
+      this.popupShownInSequence = false; // 新的点击序列开始
     }
+    if (e.isPopupTrigger()) {
+      this.showContextMenu(e);
+      this.popupShownInSequence = true;
+    }
+  }
+
+  /**
+   * 消费"本次点击序列已弹出菜单"的标志，避免pressed/released与clicked阶段重复弹出。
+   * 
+   * @return 本次序列已弹出过菜单时返回true
+   */
+  private boolean consumePopupSequence() {
+    if (!this.popupShownInSequence) {
+      return false;
+    }
+    this.popupShownInSequence = false;
+    return true;
+  }
+
+  /**
+   * 判断是否为需弹出快捷菜单的事件。标准右键由isPopupTrigger()在pressed/released阶段识别；
+   * macOS触摸板双指点击只在clicked阶段带BUTTON3且不置位isPopupTrigger()，故两者都要判断。
+   * 
+   * @param e 鼠标事件
+   * @return 是快捷菜单事件时返回true
+   */
+  private boolean isPopupEvent(MouseEvent e) {
+    return e.getButton() == MouseEvent.BUTTON3 || e.isPopupTrigger();
+  }
+
+  /**
+   * 弹出右键快捷菜单。
+   * 
+   * @param e 鼠标事件
+   * @return 已处理快捷菜单时返回true
+   */
+  private boolean showContextMenu(MouseEvent e) {
+    if (!this.isPopupEvent(e)) {
+      return false;
+    }
+    this.prepareContextMenu(e); // 先更新选中项与菜单状态
+    this.contextMenu.show((Component) e.getSource(), e.getX(), e.getY());
+    return true;
   }
 
   /**
@@ -793,6 +839,7 @@ public class CustomFileChooser extends JComponent {
     });
     JScrollPane scrList = new JScrollPane(this.fileList);
     scrList.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
+    this.installViewportHandlers(scrList);
     return scrList;
   }
 
@@ -822,6 +869,7 @@ public class CustomFileChooser extends JComponent {
     });
     JScrollPane scrTable = new JScrollPane(this.table);
     scrTable.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
+    this.installViewportHandlers(scrTable);
     return scrTable;
   }
 
@@ -861,6 +909,31 @@ public class CustomFileChooser extends JComponent {
       }
     });
     this.addNavigationKeySync(view); // 方向键导航后同步"已单击项"
+  }
+
+  /**
+   * 为滚动面板的视口注册右键监听。文件不足一屏时，表格/列表下方的空白区域属于JViewport，
+   * 事件不会投递给JTable/JList，需在这里补上快捷菜单处理。
+   * 
+   * @param scrollPane 文件显示区的滚动面板
+   */
+  private void installViewportHandlers(JScrollPane scrollPane) {
+    scrollPane.getViewport().addMouseListener(new MouseAdapter() {
+      public void mouseClicked(MouseEvent e) {
+        if (consumePopupSequence()) { // 已在pressed/released阶段弹出，避免重复
+          return;
+        }
+        showContextMenu(e); // 空白处只有右键需要处理，左键不参与选中
+      }
+
+      public void mousePressed(MouseEvent e) {
+        onPopupMouse(e);
+      }
+
+      public void mouseReleased(MouseEvent e) {
+        onPopupMouse(e);
+      }
+    });
   }
 
   /**
@@ -1466,11 +1539,13 @@ public class CustomFileChooser extends JComponent {
    * @param e 鼠标事件
    */
   private void onMouseClicked(MouseEvent e) {
-    // 右键/双指点击：显式弹出快捷菜单后返回。macOS触摸板双指点击带有BUTTON3
-    // 但isPopupTrigger()不置位，因此两者都要判断
-    if (e.getButton() == MouseEvent.BUTTON3 || e.isPopupTrigger()) {
-      this.prepareContextMenu(e); // 先选中鼠标下的项并更新菜单状态
-      this.contextMenu.show((Component) e.getSource(), e.getX(), e.getY());
+    // 标准右键、macOS Control+Click 已在pressed/released阶段弹出菜单，这里消费标志后
+    // 直接返回，避免重复弹出，也避免落入单击逻辑触发改名
+    if (this.consumePopupSequence()) {
+      return;
+    }
+    // 触摸板双指点击：clicked阶段带BUTTON3但isPopupTrigger()不置位，在此补弹菜单
+    if (this.showContextMenu(e)) {
       return;
     }
     if (e.getClickCount() == 2) { // 双击进入目录或选择文件
