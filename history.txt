@@ -2878,3 +2878,10 @@ src/com/xiboliya/snowpad/chooser/CustomFileChooser.java
 2026-12-11
 1.解决文件选择器中：详细信息视图下，当前目录的文件不满一屏时，右键点击底部空白处不弹出快捷菜单的问题。
 src/com/xiboliya/snowpad/chooser/CustomFileChooser.java
+2.“首选项”-“文件选择器”选项卡中新增：默认目录设置。
+res/snowpad.xml
+src/com/xiboliya/snowpad/chooser/CustomFileChooser.java
+src/com/xiboliya/snowpad/chooser/OpenDirChooser.java（添加）
+src/com/xiboliya/snowpad/dialog/PreferencesDialog.java
+src/com/xiboliya/snowpad/setting/Setting.java
+src/com/xiboliya/snowpad/setting/SettingAdapter.java
