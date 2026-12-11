@@ -2885,3 +2885,5 @@ src/com/xiboliya/snowpad/chooser/OpenDirChooser.java（添加）
 src/com/xiboliya/snowpad/dialog/PreferencesDialog.java
 src/com/xiboliya/snowpad/setting/Setting.java
 src/com/xiboliya/snowpad/setting/SettingAdapter.java
+3.解决弹窗页面中打开文件选择器时，有时会出现文件选择器被盖住的问题。
+src/com/xiboliya/snowpad/chooser/CustomFileChooser.java
