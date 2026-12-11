@@ -72,6 +72,7 @@ public class Setting {
   // 文件选择器
   public boolean showHiddenFiles = false; // 是否默认显示隐藏文件
   public int defaultView = 0; // 默认视图：0列表，1详细信息
+  public String defaultDirectory = "home"; // 文件选择器首次打开时的默认目录，特殊值home表示用户主目录
   // 收藏夹
   public LinkedList<String> favoriteList = new LinkedList<String>(); // 存放收藏夹中的文件名的链表
   // 所有已打开的文件

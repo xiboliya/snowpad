@@ -39,6 +39,7 @@
   <FileChooser note="文件选择器的相关设置">
     <showHiddenFiles note="是否默认显示隐藏文件">false</showHiddenFiles>
     <defaultView note="默认视图：0列表，1详细信息">0</defaultView>
+    <defaultDirectory note="首次打开时的默认目录，home表示用户主目录">home</defaultDirectory>
   </FileChooser>
   <Favorites note="收藏夹">
     <favorite/>

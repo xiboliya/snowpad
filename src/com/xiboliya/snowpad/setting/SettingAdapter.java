@@ -437,6 +437,8 @@ public final class SettingAdapter {
               view = 0;
             }
             this.setting.defaultView = view;
+          } else if (key.equalsIgnoreCase("defaultDirectory")) {
+            this.setting.defaultDirectory = value;
           }
         }
       }
@@ -808,6 +810,8 @@ public final class SettingAdapter {
           node.setTextContent(String.valueOf(this.setting.showHiddenFiles));
         } else if (key.equalsIgnoreCase("defaultView")) {
           node.setTextContent(String.valueOf(this.setting.defaultView));
+        } else if (key.equalsIgnoreCase("defaultDirectory")) {
+          node.setTextContent(this.setting.defaultDirectory);
         }
       }
     }

@@ -24,12 +24,14 @@ import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
+import java.io.File;
 import javax.swing.JCheckBox;
 import javax.swing.JColorChooser;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JList;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
@@ -39,6 +41,8 @@ import javax.swing.event.ListSelectionListener;
 
 import com.xiboliya.snowpad.base.BaseButton;
 import com.xiboliya.snowpad.base.BaseDialog;
+import com.xiboliya.snowpad.base.BaseTextField;
+import com.xiboliya.snowpad.chooser.OpenDirChooser;
 import com.xiboliya.snowpad.common.CharEncoding;
 import com.xiboliya.snowpad.common.ColorStyle;
 import com.xiboliya.snowpad.common.LineSeparator;
@@ -96,6 +100,9 @@ public class PreferencesDialog extends BaseDialog implements ActionListener, Ite
   private JCheckBox chkShowHiddenFiles = new JCheckBox("默认显示隐藏文件");
   private JLabel lblDefaultView = new JLabel("默认视图：");
   private JComboBox<String> cmbDefaultView = new JComboBox<String>(DEFAULT_VIEW_NAMES);
+  private JLabel lblDefaultDirectory = new JLabel("默认目录：");
+  private BaseTextField txtDefaultDirectory = new BaseTextField();
+  private BaseButton btnBrowseDirectory = new BaseButton("...");
   // 主界面
   private JPanel pnlBottom = new JPanel();
   private BaseButton btnOk = new BaseButton("确定");
@@ -153,9 +160,16 @@ public class PreferencesDialog extends BaseDialog implements ActionListener, Ite
     this.chkShowHiddenFiles.setBounds(10, 10, 300, Util.VIEW_HEIGHT);
     this.lblDefaultView.setBounds(10, 50, 100, Util.VIEW_HEIGHT);
     this.cmbDefaultView.setBounds(110, 50, 150, Util.INPUT_HEIGHT);
+    this.lblDefaultDirectory.setBounds(10, 90, 100, Util.VIEW_HEIGHT);
+    this.txtDefaultDirectory.setBounds(110, 90, 235, Util.INPUT_HEIGHT);
+    this.btnBrowseDirectory.setBounds(355, 86, 30, 30);
+    this.btnBrowseDirectory.setToolTipText("选择目录");
     this.pnlChooser.add(this.chkShowHiddenFiles);
     this.pnlChooser.add(this.lblDefaultView);
     this.pnlChooser.add(this.cmbDefaultView);
+    this.pnlChooser.add(this.lblDefaultDirectory);
+    this.pnlChooser.add(this.txtDefaultDirectory);
+    this.pnlChooser.add(this.btnBrowseDirectory);
     // 主界面
     this.tpnMain.setBounds(0, 0, 420, 210);
     this.tpnMain.add(this.pnlNew, "新建");
@@ -191,6 +205,56 @@ public class PreferencesDialog extends BaseDialog implements ActionListener, Ite
     // 文件选择器
     this.chkShowHiddenFiles.setSelected(Util.setting.showHiddenFiles);
     this.cmbDefaultView.setSelectedIndex(Util.setting.defaultView == 1 ? 1 : 0);
+    this.txtDefaultDirectory.setText(this.getDisplayDirectory());
+  }
+
+  /**
+   * 获取默认目录在界面上的显示文本：home标记显示为用户主目录的实际路径。
+   * 
+   * @return 显示用的目录路径
+   */
+  private String getDisplayDirectory() {
+    String directory = Util.setting.defaultDirectory;
+    if (!Util.isTextEmpty(directory) && "home".equalsIgnoreCase(directory.trim())) {
+      return System.getProperty("user.home");
+    }
+    return directory == null ? "" : directory;
+  }
+
+  /**
+   * 判断指定目录是否为用户主目录，用于在保存时归一为home标记。
+   * 
+   * @param directory 待判断的目录
+   * @return 是用户主目录时返回true
+   */
+  private boolean isHomeDirectory(File directory) {
+    try {
+      File home = new File(System.getProperty("user.home"));
+      return home.getCanonicalPath().equals(directory.getCanonicalPath());
+    } catch (Exception x) {
+      return false;
+    }
+  }
+
+  /**
+   * 归一化用户输入的默认目录。空值或用户主目录归一为home标记，有效目录原样返回；
+   * 目录不存在时返回null，表示保持原有配置不变。
+   * 
+   * @param input 用户输入的目录文本（已trim）
+   * @return 归一化后的配置值，无效目录返回null
+   */
+  private String normalizeDefaultDirectory(String input) {
+    if (Util.isTextEmpty(input)) {
+      return "home";
+    }
+    if ("home".equalsIgnoreCase(input)) {
+      return "home";
+    }
+    File file = new File(input);
+    if (!file.isDirectory()) {
+      return null; // 目录不存在：保持原有默认目录
+    }
+    return this.isHomeDirectory(file) ? "home" : input;
   }
 
   /**
@@ -212,11 +276,38 @@ public class PreferencesDialog extends BaseDialog implements ActionListener, Ite
     this.listColor.addListSelectionListener(this);
     this.listColor.addKeyListener(this.keyAdapter);
     this.colorView.addMouseListener(this);
+    // 文件选择器
+    this.btnBrowseDirectory.addActionListener(new ActionListener() {
+      public void actionPerformed(ActionEvent e) {
+        browseDefaultDirectory();
+      }
+    });
+    this.btnBrowseDirectory.addKeyListener(this.buttonKeyAdapter);
     // 主界面
     this.btnOk.addActionListener(this);
     this.btnOk.addKeyListener(this.buttonKeyAdapter);
     this.btnCancel.addActionListener(this);
     this.btnCancel.addKeyListener(this.buttonKeyAdapter);
+  }
+
+  /**
+   * 打开文件选择器浏览并选择默认目录
+   */
+  private void browseDefaultDirectory() {
+    OpenDirChooser chooser = new OpenDirChooser();
+    String current = this.txtDefaultDirectory.getText().trim();
+    if (!Util.isTextEmpty(current)) {
+      File directory = new File(current);
+      if (directory.isDirectory()) {
+        chooser.setCurrentDirectory(directory);
+      }
+    }
+    if (OpenDirChooser.APPROVE_OPTION == chooser.showDirectoryDialog(this)) {
+      File selected = chooser.getSelectedFile();
+      if (selected != null && selected.isDirectory()) {
+        this.txtDefaultDirectory.setText(selected.getAbsolutePath());
+      }
+    }
   }
 
   /**
@@ -442,6 +533,13 @@ public class PreferencesDialog extends BaseDialog implements ActionListener, Ite
     Util.setting.colorStyle = this.colorStyle;
     Util.setting.showHiddenFiles = this.chkShowHiddenFiles.isSelected();
     Util.setting.defaultView = this.cmbDefaultView.getSelectedIndex();
+    String directory = this.normalizeDefaultDirectory(this.txtDefaultDirectory.getText().trim());
+    if (directory == null) { // 输入的目录不存在时，提示并保持原有默认目录
+      JOptionPane.showMessageDialog(this, "默认目录不存在，将保持原有设置！", Util.SOFTWARE,
+          JOptionPane.WARNING_MESSAGE);
+    } else {
+      Util.setting.defaultDirectory = directory;
+    }
     ((SnowPadFrame) this.getOwner()).refreshTextAreaColorStyle();
     this.dispose();
   }

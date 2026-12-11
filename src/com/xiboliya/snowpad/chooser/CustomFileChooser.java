@@ -139,10 +139,11 @@ public class CustomFileChooser extends JComponent {
 
   // ---------- 对话框与公共状态 ----------
   private int dialogResult = CANCEL_OPTION; // 对话框的返回结果
-  private File currentDirectory = new File(System.getProperty("user.home")); // 当前目录
+  private File currentDirectory = createInitialDirectory(); // 当前目录，首次打开时取配置的默认目录
   private File selectedFile = null; // 当前选中的单个文件
   private File[] selectedFiles = new File[0]; // 当前选中的多个文件
   private boolean multiSelectionEnabled = false; // 是否允许选择多个文件
+  private boolean directorySelectionMode = false; // 是否处于"只选目录"模式（供选择默认目录用）
   private boolean showHiddenFiles = Util.setting.showHiddenFiles; // 是否显示隐藏文件，默认取软件配置
   private String dialogTitle = ""; // 通过setDialogTitle设置的标题，优先使用
   private String defaultDialogTitle = "打开"; // 未设置标题时按打开/保存模式显示的默认标题
@@ -208,12 +209,46 @@ public class CustomFileChooser extends JComponent {
   }
 
   /**
+   * 根据配置创建首次打开时的目录。特殊值home（忽略大小写）表示用户主目录；
+   * 其他值作为路径，有效时采用，否则回退到用户主目录。
+   * 
+   * @return 首次打开时的当前目录
+   */
+  private static File createInitialDirectory() {
+    String path = Util.setting.defaultDirectory;
+    if (!Util.isTextEmpty(path)) {
+      String value = path.trim();
+      if ("home".equalsIgnoreCase(value)) {
+        return new File(System.getProperty("user.home"));
+      }
+      File directory = new File(value);
+      if (directory.isDirectory()) {
+        return directory;
+      }
+    }
+    return new File(System.getProperty("user.home"));
+  }
+
+  /**
+   * 显示"只选目录"样式的选择对话框，供首选项设置默认目录时使用。
+   * 
+   * @param parent 对话框的父组件
+   * @return 用户确认时返回APPROVE_OPTION，否则返回CANCEL_OPTION
+   */
+  public int showDirectoryDialog(Component parent) {
+    this.directorySelectionMode = true;
+    this.selectedFile = null;
+    return this.showDialog(parent, "选择目录", false);
+  }
+
+  /**
    * 显示"打开"样式的选择对话框
    * 
    * @param parent 对话框的父组件
    * @return 用户确认时返回APPROVE_OPTION，否则返回CANCEL_OPTION
    */
   public int showOpenDialog(Component parent) {
+    this.directorySelectionMode = false;
     this.defaultDialogTitle = "打开";
     return this.showDialog(parent, "打开", false);
   }
@@ -225,6 +260,7 @@ public class CustomFileChooser extends JComponent {
    * @return 用户确认时返回APPROVE_OPTION，否则返回CANCEL_OPTION
    */
   public int showSaveDialog(Component parent) {
+    this.directorySelectionMode = false;
     this.defaultDialogTitle = "保存";
     return this.showDialog(parent, "保存", true);
   }
@@ -263,6 +299,7 @@ public class CustomFileChooser extends JComponent {
       this.filenameField.setText("");
     }
     this.btnApprove.setText(approveText);
+    this.filenameField.setEditable(!this.directorySelectionMode); // 只选目录时文件名输入框不参与
     if (this.computerMode) { // 保持"计算机"视图
       this.showDirectory(null);
     } else {
@@ -1452,6 +1489,13 @@ public class CustomFileChooser extends JComponent {
    * 用户点击确认按钮或按下回车键时调用此方法
    */
   private void onConfirm() {
+    if (this.directorySelectionMode) { // 只选目录模式：直接返回当前所在目录
+      this.selectedFile = this.currentDirectory;
+      this.selectedFiles = this.currentDirectory == null
+          ? new File[0] : new File[] { this.currentDirectory };
+      this.approveSelection();
+      return;
+    }
     String inputName = this.filenameField.getText().trim();
     // 保存模式下，文件名输入框已有内容时一律以输入框为准：
     // 输入的名称是已存在的目录时进入该目录，否则按输入的文件名确认保存，
@@ -1931,10 +1975,14 @@ public class CustomFileChooser extends JComponent {
     File[] files = this.currentDirectory.listFiles();
     if (files != null) {
       for (File file : files) {
+        if (this.directorySelectionMode && !file.isDirectory()) { // 只选目录模式：过滤掉普通文件
+          continue;
+        }
         if (!this.showHiddenFiles && file.isHidden()) { // 默认不显示隐藏文件
           continue;
         }
-        if (this.fileFilter != null && !this.fileFilter.accept(file)) {
+        if (!this.directorySelectionMode && this.fileFilter != null
+            && !this.fileFilter.accept(file)) { // 只选目录模式不受文件类型过滤影响
           continue;
         }
         this.displayFiles.add(file);
