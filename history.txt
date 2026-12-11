@@ -2874,3 +2874,7 @@ src/com/xiboliya/snowpad/setting/SettingAdapter.java
 2026-12-09
 1.解决文件选择器中已选择多个文件或目录状态下，点击右键时，其他文件或目录都取消选择，只选中了当前文件或目录的问题。
 src/com/xiboliya/snowpad/chooser/CustomFileChooser.java
+
+2026-12-11
+1.解决文件选择器中：详细信息视图下，当前目录的文件不满一屏时，右键点击底部空白处不弹出快捷菜单的问题。
+src/com/xiboliya/snowpad/chooser/CustomFileChooser.java
