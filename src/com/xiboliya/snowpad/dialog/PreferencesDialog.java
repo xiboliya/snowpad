@@ -97,7 +97,7 @@ public class PreferencesDialog extends BaseDialog implements ActionListener, Ite
   private ColorView colorView = new ColorView();
   // 文件选择器
   private JPanel pnlChooser = new JPanel();
-  private JCheckBox chkShowHiddenFiles = new JCheckBox("默认显示隐藏文件");
+  private JCheckBox chkShowHiddenFiles = new JCheckBox("默认显示隐藏文件(H)");
   private JLabel lblDefaultView = new JLabel("默认视图：");
   private JComboBox<String> cmbDefaultView = new JComboBox<String>(DEFAULT_VIEW_NAMES);
   private JLabel lblDefaultDirectory = new JLabel("默认目录：");
@@ -261,6 +261,7 @@ public class PreferencesDialog extends BaseDialog implements ActionListener, Ite
    * 为各组件设置快捷键
    */
   private void setMnemonic() {
+    this.chkShowHiddenFiles.setMnemonic('H');
   }
 
   /**
@@ -277,6 +278,9 @@ public class PreferencesDialog extends BaseDialog implements ActionListener, Ite
     this.listColor.addKeyListener(this.keyAdapter);
     this.colorView.addMouseListener(this);
     // 文件选择器
+    this.chkShowHiddenFiles.addKeyListener(this.keyAdapter);
+    this.cmbDefaultView.addKeyListener(this.keyAdapter);
+    this.txtDefaultDirectory.addKeyListener(this.keyAdapter);
     this.btnBrowseDirectory.addActionListener(new ActionListener() {
       public void actionPerformed(ActionEvent e) {
         browseDefaultDirectory();
