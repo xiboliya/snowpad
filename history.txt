@@ -2891,3 +2891,7 @@ src/com/xiboliya/snowpad/chooser/CustomFileChooser.java
 2026-12-12
 1.“首选项”-“文件选择器”选项卡中各组件添加按键监听。
 src/com/xiboliya/snowpad/dialog/PreferencesDialog.java
+
+2026-12-13
+1.使用文件选择器打开文件时，在输入框中输入文件名，当按回车键或点击打开按钮时，没有打开文件，而是进入了当前选中的文件夹的问题。
+src/com/xiboliya/snowpad/chooser/CustomFileChooser.java
