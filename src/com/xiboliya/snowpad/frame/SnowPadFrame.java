@@ -98,6 +98,7 @@ import com.xiboliya.snowpad.common.CodeStyle;
 import com.xiboliya.snowpad.common.ColorStyle;
 import com.xiboliya.snowpad.common.CurrentLine;
 import com.xiboliya.snowpad.common.CurrentLines;
+import com.xiboliya.snowpad.common.ExpressionCalculator;
 import com.xiboliya.snowpad.common.FileExt;
 import com.xiboliya.snowpad.common.FileHistoryBean;
 import com.xiboliya.snowpad.common.HighlightColorStyle;
@@ -500,6 +501,7 @@ public class SnowPadFrame extends JFrame implements ActionListener, CaretListene
   private JMenuItem itemMinimum = new JMenuItem("最小值(N)", 'N');
   private JMenuItem itemNumberSortUp = new JMenuItem("升序排列(U)", 'U');
   private JMenuItem itemNumberSortDown = new JMenuItem("降序排列(D)", 'D');
+  private JMenuItem itemCalculateExpression = new JMenuItem("算式计算(E)", 'E');
   private JMenu menuProfessionalTool = new JMenu("专业工具(P)");
   private JMenuItem itemCompressGradle = new JMenuItem("精简Gradle依赖(C)", 'C');
   private JMenuItem itemCompressFlutter = new JMenuItem("精简Flutter依赖(F)", 'F');
@@ -799,6 +801,7 @@ public class SnowPadFrame extends JFrame implements ActionListener, CaretListene
     this.itemMinimum.addActionListener(this);
     this.itemNumberSortUp.addActionListener(this);
     this.itemNumberSortDown.addActionListener(this);
+    this.itemCalculateExpression.addActionListener(this);
     this.itemCompressGradle.addActionListener(this);
     this.itemCompressFlutter.addActionListener(this);
     this.itemHelp.addActionListener(this);
@@ -1315,6 +1318,7 @@ public class SnowPadFrame extends JFrame implements ActionListener, CaretListene
     this.menuStatisticsTool.add(this.itemMinimum);
     this.menuStatisticsTool.add(this.itemNumberSortUp);
     this.menuStatisticsTool.add(this.itemNumberSortDown);
+    this.menuStatisticsTool.add(this.itemCalculateExpression);
     this.menuTool.add(this.menuProfessionalTool);
     this.menuProfessionalTool.add(this.itemCompressGradle);
     this.menuProfessionalTool.add(this.itemCompressFlutter);
@@ -1518,6 +1522,7 @@ public class SnowPadFrame extends JFrame implements ActionListener, CaretListene
     this.menuItemList.add(this.itemMinimum);
     this.menuItemList.add(this.itemNumberSortUp);
     this.menuItemList.add(this.itemNumberSortDown);
+    this.menuItemList.add(this.itemCalculateExpression);
     this.menuItemList.add(this.itemCompressGradle);
     this.menuItemList.add(this.itemCompressFlutter);
     this.menuItemList.add(this.itemHelp);
@@ -1627,6 +1632,7 @@ public class SnowPadFrame extends JFrame implements ActionListener, CaretListene
     this.itemMinimum.setEnabled(false);
     this.itemNumberSortUp.setEnabled(false);
     this.itemNumberSortDown.setEnabled(false);
+    this.itemCalculateExpression.setEnabled(false);
     this.itemCompressGradle.setEnabled(false);
     this.itemCompressFlutter.setEnabled(false);
     this.itemPopCopy.setEnabled(false);
@@ -1780,6 +1786,7 @@ public class SnowPadFrame extends JFrame implements ActionListener, CaretListene
     this.itemMinimum.setEnabled(isExist);
     this.itemNumberSortUp.setEnabled(isExist);
     this.itemNumberSortDown.setEnabled(isExist);
+    this.itemCalculateExpression.setEnabled(isExist);
     this.menuHighlight.setEnabled(isExist);
     this.menuPopHighlight.setEnabled(isExist);
     this.toolButtonList.get(6).setEnabled(isExist);
@@ -2108,6 +2115,8 @@ public class SnowPadFrame extends JFrame implements ActionListener, CaretListene
       this.numberSort(true);
     } else if (this.itemNumberSortDown.equals(source)) {
       this.numberSort(false);
+    } else if (this.itemCalculateExpression.equals(source)) {
+      this.calculateExpression();
     } else if (this.itemCompressGradle.equals(source)) {
       this.compressGradle();
     } else if (this.itemCompressFlutter.equals(source)) {
@@ -5602,6 +5611,29 @@ public class SnowPadFrame extends JFrame implements ActionListener, CaretListene
       this.txaMain.replaceSelection(stbSorted.deleteCharAt(stbSorted.length() - 1).toString()); // 删除字符串末尾多余的换行符
     }
     this.txaMain.select(currentLines.getStartIndex(), currentLines.getEndIndex());
+  }
+
+  /**
+   * "算式计算"的处理方法：对选中的四则运算算式求值，把"=得数"写到算式后面，并选中整个算式和得数
+   */
+  private void calculateExpression() {
+    String expression = this.txaMain.getSelectedText();
+    if (Util.isTextEmpty(expression)) {
+      return;
+    }
+    String result;
+    try {
+      result = ExpressionCalculator.calculate(expression);
+    } catch (Exception x) {
+      TipsWindow.show(this, "计算失败，请检查算式是否正确！");
+      return;
+    }
+    int startIndex = this.txaMain.getSelectionStart();
+    // 选中的算式末尾已带等号（半角=或全角＝）时只追加得数，避免出现两个等号
+    String trimmed = expression.trim();
+    String strResult = (trimmed.endsWith("=") || trimmed.endsWith("＝")) ? result : "=" + result;
+    this.txaMain.insert(strResult, this.txaMain.getSelectionEnd());
+    this.txaMain.select(startIndex, startIndex + expression.length() + strResult.length());
   }
 
   /**
